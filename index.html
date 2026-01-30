@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💎 ГЕНЕРАТОР РЕСУРСОВ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh;
+            overflow-x: hidden;
+            text-align: center;
+        }
+        
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(16px, 4vw, 28px);
+            margin-bottom: 3vh;
+            text-shadow: 0 0 10px #0f0;
+            line-height: 1.4;
+        }
+        
+        .resource-box {
+            border: 3px solid #0f0;
+            padding: 3vh;
+            margin: 2vh auto;
+            width: 90%;
+            max-width: 600px;
+            background: #001100;
+            box-shadow: 0 0 20px #0f0;
+            border-radius: 10px;
+        }
+        
+        .diamond-display {
+            font-size: clamp(40px, 10vw, 80px);
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px #0f0);
+        }
+        
+        .count {
+            font-size: clamp(20px, 5vw, 36px);
+            color: #666;
+            margin-top: 1vh;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-2vh) scale(1.1); }
+        }
+        
+        .status-text {
+            color: yellow;
+            font-size: clamp(10px, 2vw, 16px);
+            margin-top: 2vh;
+            line-height: 1.5;
+        }
+        
+        .code-hint {
+            background: #222;
+            padding: 2vh;
+            margin: 2vh auto;
+            width: 90%;
+            max-width: 600px;
+            border-left: 5px solid yellow;
+            text-align: left;
+            font-size: clamp(10px, 1.8vw, 14px);
+            line-height: 1.6;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .rain-diamond {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            font-size: clamp(20px, 4vw, 30px);
+        }
+        
+        @media (max-height: 600px) {
+            .resource-box { padding: 2vh; }
+            .code-hint { padding: 1.5vh; }
+        }
+    </style>
+</head>
+<body>
+    <h1>💎 КОНСОЛЬ РЕСУРСОВ</h1>
+    
+    <div class="resource-box">
+        <div id="diamond-container">
+            <div class="diamond-display">💎</div>
+            <div class="count">x 0</div>
+        </div>
+        <div class="status-text">База данных пуста! Грифер украл всё.</div>
+    </div>
+    
+    <div class="code-hint">
+        💡 ИНСТРУКЦИЯ:<br>
+        <b>give_diamonds(число)</b> — выдать алмазы<br>
+        <b>add_item("меч")</b> — добавить предмет<br>
+        <b>add_item("щит")</b> — добавить щит<br>
+        <span style="color: #666; font-size: 0.9em;">Пример: give_diamonds(999)</span>
+    </div>
+
+    <script>
+        let diamonds = 0;
+        
+        window.give_diamonds = function(amount) {
+            if(typeof amount !== 'number') {
+                console.error("❌ ОШИБКА: Введи число! Например: give_diamonds(1000)");
+                return "Неверный тип данных";
+            }
+            
+            if(amount > 10000) {
+                console.warn("⚠️ ВНИМАНИЕ: Лаги возможны...");
+            }
+            
+            diamonds += amount;
+            
+            // Дождь из алмазов (адаптированный)
+            const dropCount = Math.min(Math.floor(amount/100), 15);
+            for(let i=0; i<dropCount; i++) {
+                setTimeout(() => {
+                    const d = document.createElement('div');
+                    d.innerText = '💎';
+                    d.className = 'rain-diamond';
+                    d.style.left = Math.random() * 90 + '%';
+                    d.style.top = '-50px';
+                    d.style.transition = 'top 1.5s ease-in';
+                    document.body.appendChild(d);
+                    
+                    // Анимируем падение
+                    setTimeout(() => d.style.top = '110vh', 50);
+                    setTimeout(() => d.remove(), 1600);
+                }, i * 100);
+            }
+            
+            // Масштабируем алмаз в зависимости от количества
+            const scale = Math.min(1 + diamonds/2000, 2);
+            document.getElementById('diamond-container').innerHTML = 
+                `<div class="diamond-display" style="transform: scale(${scale})">💎</div>
+                 <div class="count" style="color: #0f0; text-shadow: 0 0 10px #0f0;">x ${diamonds}</div>`;
+            
+            console.log(`%c✅ +${amount} алмазов!`, "color: #00ff00; font-size: 16px;");
+            console.log(`%c💰 Баланс: ${diamonds}`, "color: cyan; font-size: 20px;");
+            
+            if(diamonds >= 1000 && diamonds < 1100) {
+                console.log("%c🏆 ДОСТИЖЕНИЕ: Алмазный магнат!", "color: gold; font-size: 24px;");
+            }
+            
+            return `Баланс: ${diamonds}`;
+        };
+        
+        window.add_item = function(item) {
+            const items = {
+                "меч": "⚔️",
+                "щит": "🛡️",
+                "кирка": "⛏️",
+                "телепорт": "🌀"
+            };
+            
+            if(items[item]) {
+                console.log(`%c${items[item]} Получено!`, "font-size: 40px; color: gold;");
+                return `Предмет "${item}" добавлен!`;
+            } else {
+                console.log("%cДоступно: меч, щит, кирка, телепорт", "color: #666;");
+                return "Неизвестный предмет";
+            }
+        };
+        
+        console.log("%cГенератор активирован", "color: #0f0;");
+        console.log("Введи: give_diamonds(999)");
+    </script>
+</body>
+</html>
